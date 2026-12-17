@@ -1,34 +1,83 @@
+import java.util.ArrayList;
+import java.util.List;
 
+/**
+ * Represents a simple bank account supporting deposits, withdrawals,
+ * transfers, and transaction history tracking.
+ */
 class BankAccount {
 
-    int accountNo;
-    String name;
-    double balance;
+    private final int accountNo;
+    private final String name;
+    private double balance;
+    private final List<String> transactions;
 
     BankAccount(int accountNo, String name, double balance) {
         this.accountNo = accountNo;
         this.name = name;
-        this.balance = balance;
+        this.balance = Math.max(0.0, balance);
+        this.transactions = new ArrayList<>();
+        this.transactions.add("Account opened with balance: Rs. " + this.balance);
     }
 
-    void deposit(double amount) {
+    public int getAccountNo() {
+        return accountNo;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+
+    boolean deposit(double amount) {
         if (amount > 0) {
             balance += amount;
+            transactions.add("Deposited: Rs. " + amount + " | Balance: Rs. " + balance);
             System.out.println("Deposit Successful: Rs. " + amount);
-        } else {
-            System.out.println("Enter a valid deposit amount!");
+            return true;
         }
+        System.out.println("Enter a valid deposit amount!");
+        return false;
     }
 
-    void withdraw(double amount) {
+    boolean withdraw(double amount) {
         if (amount <= 0) {
             System.out.println("Enter a valid withdrawal amount!");
-        } else if (amount <= balance) {
-            balance -= amount;
-            System.out.println("Withdrawal Successful: Rs. " + amount);
-        } else {
-            System.out.println("Transaction Failed! Insufficient Balance.");
+            return false;
         }
+        if (amount <= balance) {
+            balance -= amount;
+            transactions.add("Withdrew: Rs. " + amount + " | Balance: Rs. " + balance);
+            System.out.println("Withdrawal Successful: Rs. " + amount);
+            return true;
+        }
+        System.out.println("Transaction Failed! Insufficient Balance.");
+        return false;
+    }
+
+    boolean transfer(BankAccount recipient, double amount) {
+        if (recipient == null || recipient == this) {
+            System.out.println("Transfer Failed! Invalid recipient account.");
+            return false;
+        }
+        if (amount <= 0) {
+            System.out.println("Enter a valid transfer amount!");
+            return false;
+        }
+        if (amount > balance) {
+            System.out.println("Transfer Failed! Insufficient Balance.");
+            return false;
+        }
+
+        balance -= amount;
+        recipient.balance += amount;
+        transactions.add("Transferred Rs. " + amount + " to " + recipient.name + " (#" + recipient.accountNo + ") | Balance: Rs. " + balance);
+        recipient.transactions.add("Received Rs. " + amount + " from " + name + " (#" + accountNo + ") | Balance: Rs. " + recipient.balance);
+        System.out.println("Transfer Successful: Rs. " + amount + " to " + recipient.name);
+        return true;
     }
 
     void checkBalance() {
@@ -41,6 +90,13 @@ class BankAccount {
         System.out.println("Account Holder : " + name);
         System.out.println("Account Balance: Rs. " + balance);
         System.out.println("---------------------------------");
+    }
+
+    void printTransactionHistory() {
+        System.out.println("\n--- Transaction History (" + name + " #" + accountNo + ") ---");
+        for (String entry : transactions) {
+            System.out.println("- " + entry);
+        }
     }
 }
 
@@ -67,6 +123,11 @@ public class Main {
         user3.withdraw(1000);
         user3.deposit(2000);
         user3.checkBalance();
+
+        System.out.println("\n--- Account Transfer ---");
+        user1.transfer(user3, 2000);
+        user1.printTransactionHistory();
+        user3.printTransactionHistory();
 
         System.out.println("\n===== All Transactions Completed =====");
     }
